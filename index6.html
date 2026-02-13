@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>secret valentine · Kceruba</title>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ===== GLOBAL STYLES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Roboto', system-ui, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #ffd0e4 0%, #ffb6d1 40%, #faa0c3 100%);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ===== FLOATING FLOWER RAIN ===== */
+        .flower-rain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .flower {
+            position: absolute;
+            font-size: clamp(1.2rem, 6vw, 2.8rem);
+            opacity: 0.7;
+            color: #ffffff;
+            text-shadow: 0 2px 15px #ff69b4, 0 0 10px #ffb6c1;
+            animation: fall linear infinite;
+            user-select: none;
+            filter: drop-shadow(0 6px 8px rgba(255, 20, 120, 0.4));
+            will-change: transform;
+        }
+
+        .flower:nth-child(1) { left: 2%; animation-duration: 8s; animation-delay: 0s; font-size: 2rem; }
+        .flower:nth-child(2) { left: 12%; animation-duration: 11s; animation-delay: 2s; font-size: 2.4rem; }
+        .flower:nth-child(3) { left: 22%; animation-duration: 9s; animation-delay: 1s; }
+        .flower:nth-child(4) { left: 32%; animation-duration: 13s; animation-delay: 4s; font-size: 2.2rem; }
+        .flower:nth-child(5) { left: 42%; animation-duration: 10s; animation-delay: 0.5s; }
+        .flower:nth-child(6) { left: 52%; animation-duration: 12s; animation-delay: 3s; }
+        .flower:nth-child(7) { left: 62%; animation-duration: 8.5s; animation-delay: 1.7s; }
+        .flower:nth-child(8) { left: 72%; animation-duration: 14s; animation-delay: 2.2s; font-size: 2.6rem; }
+        .flower:nth-child(9) { left: 82%; animation-duration: 11s; animation-delay: 0.2s; font-size: 2rem; }
+        .flower:nth-child(10) { left: 92%; animation-duration: 9.2s; animation-delay: 5s; }
+        .flower:nth-child(11) { left: 7%; animation-duration: 16s; animation-delay: 6s; }
+        .flower:nth-child(12) { left: 17%; animation-duration: 7s; animation-delay: 0.8s; }
+        .flower:nth-child(13) { left: 27%; animation-duration: 12s; animation-delay: 3.5s; }
+        .flower:nth-child(14) { left: 37%; animation-duration: 9.8s; animation-delay: 4.8s; }
+        .flower:nth-child(15) { left: 47%; animation-duration: 15s; animation-delay: 1.2s; }
+        .flower:nth-child(16) { left: 57%; animation-duration: 10.3s; animation-delay: 6.2s; }
+        .flower:nth-child(17) { left: 67%; animation-duration: 8.2s; animation-delay: 0.3s; }
+        .flower:nth-child(18) { left: 77%; animation-duration: 13.5s; animation-delay: 5.5s; }
+        .flower:nth-child(19) { left: 87%; animation-duration: 11.7s; animation-delay: 2.9s; }
+        .flower:nth-child(20) { left: 97%; animation-duration: 9s; animation-delay: 7s; }
+        .flower:nth-child(21) { left: 4%; animation-duration: 12.5s; animation-delay: 1.3s; }
+        .flower:nth-child(22) { left: 45%; animation-duration: 8.7s; animation-delay: 4.2s; }
+        .flower:nth-child(23) { left: 68%; animation-duration: 14.2s; animation-delay: 2.7s; }
+        .flower:nth-child(24) { left: 88%; animation-duration: 10.8s; animation-delay: 0.9s; }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-15vh) rotate(0deg) scale(0.8);
+                opacity: 0.3;
+            }
+            20% {
+                opacity: 0.9;
+            }
+            50% {
+                opacity: 0.8;
+            }
+            80% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(115vh) rotate(720deg) scale(1.3);
+                opacity: 0;
+            }
+        }
+
+        /* ===== PASSCODE LOCK ===== */
+        .lock-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 215, 235, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            transition: opacity 0.6s ease, visibility 0.6s;
+        }
+
+        .lock-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .gift-box {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border-radius: 60px 60px 40px 40px;
+            padding: 3rem 2.5rem;
+            max-width: 550px;
+            width: 100%;
+            box-shadow: 0 30px 50px rgba(200, 80, 130, 0.4), 0 0 0 4px #ffeef5 inset, 0 0 0 8px #ffbfd7 inset;
+            text-align: center;
+            border: 3px solid white;
+            position: relative;
+            z-index: 110;
+        }
+
+        .gift-box i {
+            font-size: 5rem;
+            color: #ff3b7f;
+            filter: drop-shadow(0 8px 12px #ffacc7);
+            margin-bottom: 1rem;
+        }
+
+        .gift-box h2 {
+            font-size: 2.4rem;
+            color: #a52d62;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .gift-box p {
+            font-size: 1.3rem;
+            color: #7f3d55;
+            background: #fff0f5cc;
+            padding: 0.5rem 1.2rem;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 2.2rem;
+            border: 1px solid white;
+        }
+
+        .passcode-hint {
+            background: #ffe5f0;
+            border-radius: 48px;
+            padding: 1.8rem 1rem;
+            margin-bottom: 2rem;
+            border: 2px dashed #ff90b5;
+        }
+
+        .passcode-hint span {
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: #972959;
+            display: block;
+            margin-bottom: 0.8rem;
+        }
+
+        .passcode-hint .keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: center;
+        }
+
+        .keywords .pill {
+            background: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #bf3f74;
+            box-shadow: 0 2px 10px #fba9c6;
+            border: 1px solid #ffbfd4;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            margin-top: 1.2rem;
+        }
+
+        #passcodeInput {
+            background: white;
+            border: 3px solid #ffb0cc;
+            padding: 1.2rem 1.8rem;
+            font-size: 1.5rem;
+            border-radius: 60px;
+            outline: none;
+            text-align: center;
+            color: #a13462;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        #passcodeInput:focus {
+            border-color: #ff4080;
+            box-shadow: 0 0 0 5px #ffdae9;
+        }
+
+        .unlock-btn {
+            background: #ff4785;
+            border: none;
+            padding: 1.2rem 1.8rem;
+            font-size: 1.7rem;
+            font-weight: bold;
+            color: white;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.8rem;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #b33b64, 0 12px 24px #ffa0c2;
+            transition: 0.08s linear;
+            border: 2px solid #ffe6f0;
+        }
+
+        .unlock-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 3px 0 #b33b64, 0 8px 16px #f28eb0;
+        }
+
+        .error-msg {
+            color: #c04141;
+            font-size: 1.2rem;
+            font-weight: 600;
+            background: #ffe0e0f2;
+            padding: 0.6rem;
+            border-radius: 30px;
+            margin-top: 0.5rem;
+            border: 1px solid red;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        /* ===== MAIN SITE ===== */
+        .bestie-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .valentine-card {
+            background: rgba(255, 245, 250, 0.75);
+            backdrop-filter: blur(3px);
+            border-radius: 48px 48px 32px 32px;
+            box-shadow: 0 20px 40px rgba(245, 120, 160, 0.25), 0 8px 18px rgba(255, 200, 220, 0.6), inset 0 2px 8px rgba(255, 255, 255, 0.8);
+            padding: 2.5rem 2rem;
+            width: 100%;
+            border: 2px solid rgba(255, 255, 255, 0.7);
+            transition: all 0.2s ease;
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 600;
+            color: #a1305c;
+            text-shadow: 2px 2px 0 #ffcfdf;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+        h1 span {
+            font-size: 2.8rem;
+        }
+
+        .sub {
+            font-size: 1.4rem;
+            background: #ffd9e8b3;
+            color: #711c49;
+            padding: 0.3rem 1.8rem;
+            border-radius: 60px;
+            display: inline-block;
+            margin-bottom: 2rem;
+            font-weight: 300;
+            letter-spacing: 1px;
+            border: 1px solid #ffb0cc;
+        }
+
+        .menu {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.2rem;
+            margin: 2.2rem 0 2.5rem;
+        }
+
+        .menu-btn {
+            background: #fff0f5dd;
+            border: none;
+            padding: 1rem 2.2rem;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #b3416b;
+            border-radius: 50px;
+            box-shadow: 0 6px 0 #dd94b0, 0 10px 18px #ffb8cf;
+            cursor: pointer;
+            transition: 0.1s linear;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid white;
+        }
+
+        .menu-btn i {
+            font-size: 1.8rem;
+            color: #ce5982;
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 0 #dd94b0, 0 15px 22px #ff9ebd;
+            background: #ffeef4;
+        }
+
+        .menu-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #dd94b0, 0 8px 14px #faaac5;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(5px);
+            border-radius: 42px;
+            padding: 2rem 2rem;
+            margin-top: 1.5rem;
+            border: 2px dashed #ffacc9;
+            box-shadow: inset 0 0 30px #fff2f9, 0 12px 25px #ffc1d4;
+            color: #512e44;
+        }
+
+        .panel h2 {
+            font-size: 2.2rem;
+            border-bottom: 3px dotted #f687b3;
+            padding-bottom: 0.6rem;
+            margin-bottom: 1.5rem;
+            color: #9e315b;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        /* ===== LETTER SECTION ===== */
+        .letter-content {
+            font-size: 1.35rem;
+            line-height: 1.8;
+            white-space: pre-line;
+            font-style: italic;
+            background: #fff1f5d6;
+            padding: 1.5rem;
+            border-radius: 32px;
+        }
+
+        /* ===== FAVORITE SONGS SECTION ===== */
+        .songs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .song-card {
+            background: rgba(255, 240, 250, 0.9);
+            border-radius: 30px;
+            padding: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 2px solid white;
+            box-shadow: 0 6px 12px #ffb8cf;
+            transition: transform 0.2s;
+        }
+
+        .song-card:hover {
+            transform: scale(1.02);
+        }
+
+        .song-image {
+            width: 70px;
+            height: 70px;
+            border-radius: 20px;
+            background: linear-gradient(45deg, #ff9acb, #ffc2d9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            border: 2px solid white;
+            box-shadow: 0 4px 8px rgba(255, 80, 140, 0.3);
+        }
+
+        .song-details {
+            flex: 1;
+        }
+
+        .song-details h3 {
+            font-size: 1.3rem;
+            color: #a13462;
+            margin-bottom: 0.2rem;
+        }
+
+        .song-details p {
+            font-size: 1rem;
+            color: #bf4d7a;
+            font-style: italic;
+        }
+
+        .song-details i {
+            color: #ff69b4;
+            margin-right: 0.3rem;
+        }
+
+        /* ===== MEMORIES SECTION - WELL ORGANIZED PICTURE GRID ===== */
+        .memories-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.8rem;
+            margin-top: 1.5rem;
+        }
+
+        .memory-card {
+            background: rgba(255, 245, 250, 0.95);
+            border-radius: 35px;
+            padding: 1.2rem 1.2rem 1.5rem;
+            border: 3px solid white;
+            box-shadow: 0 15px 25px rgba(255, 105, 180, 0.25), 0 5px 10px rgba(255, 20, 140, 0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            backdrop-filter: blur(2px);
+        }
+
+        .memory-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 35px rgba(255, 80, 160, 0.35);
+        }
+
+        .memory-picture {
+            width: 100%;
+            aspect-ratio: 1/1;
+            border-radius: 28px;
+            overflow: hidden;
+            border: 4px solid white;
+            box-shadow: 0 8px 15px rgba(255, 105, 180, 0.4);
+            background: linear-gradient(145deg, #ffd9e8, #ffe6f2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .memory-picture img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .memory-card:hover .memory-picture img {
+            transform: scale(1.08);
+        }
+
+        /* fallback for missing images */
+        .memory-picture img[alt=""] {
+            opacity: 0.8;
+        }
+
+        .memory-caption {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #a13462;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 0.7rem 0.5rem;
+            border-radius: 40px;
+            border: 2px solid white;
+            backdrop-filter: blur(2px);
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.3rem;
+        }
+
+        .memory-caption i {
+            color: #ff69b4;
+            font-size: 1.1rem;
+        }
+
+        /* responsive memories grid */
+        @media (max-width: 900px) {
+            .memories-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .memories-grid {
+                grid-template-columns: 1fr;
+                max-width: 350px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+        }
+
+        .footer-note {
+            margin-top: 3.5rem;
+            font-size: 1.5rem;
+            background: rgba(255, 220, 240, 0.7);
+            backdrop-filter: blur(3px);
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            color: #a53f68;
+            font-weight: 500;
+            border: 2px solid white;
+            box-shadow: 0 4px 12px #ffc7dc;
+            text-align: center;
+            width: fit-content;
+        }
+
+        .footer-note i {
+            margin: 0 6px;
+            color: #ff4080;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        @media (max-width: 550px) {
+            h1 { font-size: 2.4rem; }
+            .menu-btn { font-size: 1.2rem; padding: 0.7rem 1.5rem; }
+            .panel { padding: 1.5rem; }
+            .gift-box { padding: 2rem 1.5rem; }
+            .songs-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 🌸 FLOWER RAIN -->
+    <div class="flower-rain">
+        <span class="flower">🌸</span>
+        <span class="flower">🌼</span>
+        <span class="flower">🌻</span>
+        <span class="flower">🌺</span>
+        <span class="flower">🌷</span>
+        <span class="flower">🌸</span>
+        <span class="flower">🌼</span>
+        <span class="flower">🌹</span>
+        <span class="flower">🌸🌿</span>
+        <span class="flower">🌱🌼</span>
+        <span class="flower">🌷</span>
+        <span class="flower">🌸</span>
+        <span class="flower">🌼</span>
+        <span class="flower">🌺</span>
+        <span class="flower">🌹</span>
+        <span class="flower">🌻</span>
+        <span class="flower">🌷</span>
+        <span class="flower">🌸</span>
+        <span class="flower">🌼</span>
+        <span class="flower">🌿🌹</span>
+        <span class="flower">🌻</span>
+        <span class="flower">🌸</span>
+        <span class="flower">🌺</span>
+        <span class="flower">🌼</span>
+    </div>
+
+    <!-- 🔐 PASSCODE LOCK -->
+    <div id="lockScreen" class="lock-screen">
+        <div class="gift-box">
+            <i class="fas fa-gift"></i>
+            <h2>secret package 💝</h2>
+            <p>enter the passcode to open</p>
+
+            <div class="passcode-hint">
+                <span>✨ try one of these ✨</span>
+                <div class="keywords">
+                    <span class="pill">kc</span>
+                    <span class="pill">kcee</span>
+                    <span class="pill">kceruba</span>
+                    <span class="pill">Kelechi</span>
+                    <span class="pill">Eruba</span>
+                    <span class="pill">Bestie</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <input type="text" id="passcodeInput" placeholder="type passcode..." autocomplete="off">
+                <button class="unlock-btn" id="unlockBtn"><i class="fas fa-lock-open"></i> unlock</button>
+                <div id="errorMessage" class="error-msg hide">💔 that's not it – try again!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 💖 MAIN VALENTINE SITE -->
+    <div id="mainSite" class="bestie-container" style="display: none;">
+        <div class="valentine-card">
+            <h1>
+                <span>💗</span> Happy valentine, bestie! <span>💗</span>
+            </h1>
+            <div class="sub">for you, always 💌</div>
+
+            <!-- MENU -->
+            <div class="menu">
+                <button class="menu-btn" id="menuLetter"><i class="fas fa-heart"></i> Letter</button>
+                <button class="menu-btn" id="menuSongs"><i class="fas fa-music"></i> Fav songs</button>
+                <button class="menu-btn" id="menuMemories"><i class="fas fa-camera-retro"></i> Memories</button>
+            </div>
+
+            <!-- LETTER PANEL -->
+            <div id="panelLetter" class="panel">
+                <h2><i class="fas fa-envelope-open-text"></i> a little letter</h2>
+                <div class="letter-content">
+                    My dearest bestie, Miracle Olije Abba<br><br>
+                    On this Valentine's day, I just want to say: you're the pink to my glitter, the flower to my rain. Thank you for all the laughs, the late-night talks, and for being you. I made this little corner of the internet just for you — with floating flowers and our favourite things.<br><br>
+                    Love you forever,<br>
+                    Your bestie 💖
+                </div>
+            </div>
+
+            <!-- FAVORITE SONGS PANEL -->
+            <div id="panelSongs" class="panel hide">
+                <h2><i class="fas fa-headphones-alt"></i> favourite songs</h2>
+                <div class="songs-grid">
+                    <div class="song-card">
+                        <div class="song-image">🎤</div>
+                        <div class="song-details">
+                            <h3><i class="fas fa-play"></i> Too young to be old</h3>
+                            <p>Jax</p>
+                        </div>
+                    </div>
+                    <div class="song-card">
+                        <div class="song-image">👯‍♀️</div>
+                        <div class="song-details">
+                            <h3><i class="fas fa-play"></i> Bed of Lie's</h3>
+                            <p>Nicki Minaj ft Skylar Grey</p>
+                        </div>
+                    </div>
+                    <div class="song-card">
+                        <div class="song-image">🌸</div>
+                        <div class="song-details">
+                            <h3><i class="fas fa-play"></i> That's so ture</h3>
+                            <p>Gracie Abrams</p>
+                        </div>
+                    </div>
+                    <div class="song-card">
+                        <div class="song-image">🎷</div>
+                        <div class="song-details">
+                            <h3><i class="fas fa-play"></i> Man down</h3>
+                            <p>Rihanna</p>
+                        </div>
+                    </div>
+                    <div class="song-card">
+                        <div class="song-image">🤝</div>
+                        <div class="song-details">
+                            <h3><i class="fas fa-play"></i> Someone you loved</h3>
+                            <p>Lewis Capaldi</p>
+                        </div>
+                    </div>
+                    <div class="song-card">
+                        <div class="song-image">💕</div>
+                        <div class="song-details">
+                            <h3><i class="fas fa-heart"></i> our special song</h3>
+                            <p>(2002) The one that reminds me of you</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MEMORIES PANEL - BEAUTIFULLY ORGANIZED PICTURE GRID -->
+            <div id="panelMemories" class="panel hide">
+                <h2><i class="fas fa-film"></i> sweet memories</h2>
+                <div class="memories-grid">
+                    <div class="memory-card">
+                        <div class="memory-picture">
+                            <img src="./img/love garden.jpeg" alt="Sweet Teeth memory">
+                        </div>
+                        <div class="memory-caption">
+                            <i class="fas fa-camera"></i> Sweet Teeth 💕
+                        </div>
+                    </div>
+                    <div class="memory-card">
+                        <div class="memory-picture">
+                            <img src="/img/convo sabbath.jpeg" alt="Convo sabbath">
+                        </div>
+                        <div class="memory-caption">
+                            <i class="fas fa-camera"></i> spontaneous Convo sabbath
+                        </div>
+                    </div>
+                    <div class="memory-card">
+                        <div class="memory-picture">
+                            <img src="./img/best moment.jpeg" alt="Best moment">
+                        </div>
+                        <div class="memory-caption">
+                            <i class="fas fa-camera"></i> karaoke afternoon
+                        </div>
+                    </div>
+                    <div class="memory-card">
+                        <div class="memory-picture">
+                            <img src="./img/smiling.jpeg" alt="Smiling girl">
+                        </div>
+                        <div class="memory-caption">
+                            <i class="fas fa-camera"></i> This broke girl
+                        </div>
+                    </div>
+                    <div class="memory-card">
+                        <div class="memory-picture">
+                            <img src="./img/me.jpeg" alt="Me">
+                        </div>
+                        <div class="memory-caption">
+                            <i class="fas fa-camera"></i> 4-hour karaoke dates
+                        </div>
+                    </div>
+                    <div class="memory-card">
+                        <div class="memory-picture">
+                            <img src="./img/bestie and me.jpeg" alt="Bestie and me">
+                        </div>
+                        <div class="memory-caption">
+                            <i class="fas fa-camera"></i> our favorite selfies
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- developed by your bestie Kceruba -->
+        <div class="footer-note">
+            <i class="fas fa-code-branch"></i> developed by your bestie Kceruba <i class="fas fa-heart" style="color:#ff267e;"></i>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- PASSCODE LOGIC ----------
+            const lockScreen = document.getElementById('lockScreen');
+            const mainSite = document.getElementById('mainSite');
+            const passcodeInput = document.getElementById('passcodeInput');
+            const unlockBtn = document.getElementById('unlockBtn');
+            const errorMsg = document.getElementById('errorMessage');
+
+            const validPasscodes = ['kc', 'kcee', 'kceruba', 'kelechi', 'eruba', 'bestie'];
+
+            function unlockSite() {
+                lockScreen.classList.add('hidden');
+                mainSite.style.display = 'flex';
+            }
+
+            function tryPasscode() {
+                const entered = passcodeInput.value.trim().toLowerCase();
+                if (validPasscodes.includes(entered)) {
+                    errorMsg.classList.add('hide');
+                    unlockSite();
+                } else {
+                    errorMsg.classList.remove('hide');
+                    passcodeInput.value = '';
+                    passcodeInput.focus();
+                }
+            }
+
+            unlockBtn.addEventListener('click', tryPasscode);
+            passcodeInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    tryPasscode();
+                }
+            });
+
+            passcodeInput.focus();
+
+            // ---------- MENU SWITCHING ----------
+            const letterBtn = document.getElementById('menuLetter');
+            const songsBtn = document.getElementById('menuSongs');
+            const memoriesBtn = document.getElementById('menuMemories');
+
+            const panelLetter = document.getElementById('panelLetter');
+            const panelSongs = document.getElementById('panelSongs');
+            const panelMemories = document.getElementById('panelMemories');
+
+            function hideAllPanels() {
+                panelLetter.classList.add('hide');
+                panelSongs.classList.add('hide');
+                panelMemories.classList.add('hide');
+            }
+
+            letterBtn.addEventListener('click', () => {
+                hideAllPanels();
+                panelLetter.classList.remove('hide');
+            });
+
+            songsBtn.addEventListener('click', () => {
+                hideAllPanels();
+                panelSongs.classList.remove('hide');
+            });
+
+            memoriesBtn.addEventListener('click', () => {
+                hideAllPanels();
+                panelMemories.classList.remove('hide');
+            });
+        })();
+    </script>
+</body>
+</html>
